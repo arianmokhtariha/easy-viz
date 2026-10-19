@@ -1,17 +1,19 @@
 # Continuous integration
 
-Covers: .github/workflows/ci.yml, .github/workflows/release.yml
+Covers: .github/workflows/ci.yml, .github/workflows/release.yml, .github/workflows/pr.yml
 
 ## Responsibilities
 Run the project's checks (lint, formatting, strict type check, tests) automatically,
 so no change reaches `main` without proving it works on every Python version
-[decision 0005](../../decisions/0005-python-version-policy.md) supports, and publish
-each new version to PyPI ([decision 0013](../../decisions/0013-automated-releases.md)).
+[decision 0005](../../decisions/0005-python-version-policy.md) supports, publish
+each new version to PyPI ([decision 0013](../../decisions/0013-automated-releases.md)),
+and check each pull request's description before it becomes a commit message.
 The workflow files are the single list of the exact commands and versions.
 
 ## How it works
-Two GitHub Actions workflows: `CI` (`ci.yml`) checks the code; `Release`
-(`release.yml`) checks the package and publishes it.
+Three GitHub Actions workflows: `CI` (`ci.yml`) checks the code; `Release`
+(`release.yml`) checks the package and publishes it; `Pull request` (`pr.yml`)
+checks the pull request's description.
 
 ### `CI`
 Two jobs, `checks` and `lowest`.
@@ -83,6 +85,14 @@ Three jobs, each with only the permissions it needs:
 
 Runs on `main` are never cancelled, so a publish is never interrupted.
 
+### `Pull request`
+One job, `Check the PR description`, on every pull request: when it is opened,
+reopened, pushed to, or its description is edited. It pipes the body through
+[`scripts/check_pr_body.py`](../scripts/index.md), because the
+squash merge makes the body the commit message on `main`. The body reaches the
+script through an environment variable, never pasted into the shell command,
+because it is text anyone opening a pull request can write.
+
 The release pull request itself (version number, changelog entry) is prepared by
 the `/release` skill, `.claude/skills/release/SKILL.md`, which only the product
 manager invokes. It reads the changes since the last tag, picks the version by the
@@ -139,5 +149,9 @@ rules of decision 0013, writes the entry, and follows the run above to PyPI.
   1.14.1).
 - **The gallery step's 3.15 skip is temporary.** When DuckDB ships a 3.15 wheel,
   remove the step's `if:` together with the dependency marker (decision 0009).
+- **Editing a PR description re-runs only `Pull request`.** `CI` and `Release`
+  ignore the `edited` event, so a description fix never re-runs the test matrix.
+  The squash merge reads the description at merge time, so its last version is
+  the one that lands in history.
 - **The `docs` dependency group is not installed.** A future docs-build step must add
   `--group docs` to the install step.
