@@ -18,6 +18,8 @@ lists work that doesn't change what users install or call (CI, tests, docs).
 - The code reviewer that checks every branch before its pull request now also
   reviews it against the product principles, and reports that verdict in its own
   section.
+- The gallery notebooks no longer count towards GitHub's language statistics, so
+  the repository page shows Python as its language.
 
 ## 0.1.0 - 2026-10-18
 
