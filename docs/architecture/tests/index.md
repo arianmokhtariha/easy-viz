@@ -1,6 +1,6 @@
 # Tests
 
-Covers: tests/conftest.py, tests/test_import.py, tests/test_meta.py, tests/test_warnings.py, tests/test_config.py, tests/test_data.py, tests/test_validate.py, tests/test_layout.py, tests/test_export.py, tests/theme/test_theme.py, tests/theme/test_registry.py, tests/theme/test_color.py, tests/test_contract.py, tests/test_layering.py, tests/test_styling_literals.py, tests/test_knowledge_base.py, tests/test_packaging.py, tests/test_gallery.py, tests/test_showcase_data.py, tests/scripts/test_build_gallery.py, tests/scripts/test_release_notes.py, tests/stats/test_intervals.py, tests/plots/test_comparison.py, tests/plots/test_timeseries.py
+Covers: tests/conftest.py, tests/test_import.py, tests/test_meta.py, tests/test_warnings.py, tests/test_config.py, tests/test_data.py, tests/test_validate.py, tests/test_layout.py, tests/test_export.py, tests/theme/test_theme.py, tests/theme/test_registry.py, tests/theme/test_color.py, tests/test_contract.py, tests/test_layering.py, tests/test_styling_literals.py, tests/test_knowledge_base.py, tests/test_packaging.py, tests/test_gallery.py, tests/test_showcase_data.py, tests/scripts/test_build_gallery.py, tests/scripts/test_release_notes.py, tests/scripts/test_check_pr_body.py, tests/stats/test_intervals.py, tests/plots/test_comparison.py, tests/plots/test_timeseries.py
 
 ## Responsibilities
 Prove that the library is correct and that the repository stays consistent with
@@ -136,6 +136,13 @@ multi-paragraph summary, empty or non-bullet sections, versions or dates out of
 order, a malformed heading, notes above the first section of Unreleased, a
 duplicate section or Unreleased, a release without sections, and code blocks or
 list markers other than `- `, which the line joining would garble.
+
+### `scripts/test_check_pr_body.py`
+Checks that the PR description check refuses what would land in `main`'s history
+against the rules: a chat-only section (by name), a missing, renamed, repeated or
+reordered section, and an em dash outside code, while code fences stay free. It also
+reads the section list from the root guide's Reporting section and compares it with
+the script's, so the rule and its check can't drift apart.
 
 ### `test_packaging.py`
 Builds the source distribution and the wheel with `uv build` into a temporary

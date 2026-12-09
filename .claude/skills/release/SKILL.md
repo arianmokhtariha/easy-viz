@@ -155,8 +155,9 @@ features, nothing breaking") and the full release text. Then use AskUserQuestion
 text the product manager has seen gets published.
 
 ## 10. Ship
-1. Push the branch and open the pull request with the commit's title. The body uses
-   the root guide's report sections, short, with the release text under *Outcome*.
+1. Push the branch and open the pull request with the commit's title. The body is
+   the root guide's PR body (Reporting), short, with the release text under
+   *Outcome*.
 2. `gh pr checks --watch`. Once green: `gh pr merge --squash --delete-branch`, then
    `git switch main && git pull`, and note the merge commit: `sha=$(git rev-parse HEAD)`.
 3. Follow that commit, not the newest run (the newest can still be the previous

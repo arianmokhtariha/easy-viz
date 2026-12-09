@@ -245,6 +245,7 @@ Summaries only; the records are the source.
 - [0011](docs/decisions/0011-automatic-value-format.md): `value_format=None` formats values automatically (`862.3k`); a given format is a Python spec.
 - [0012](docs/decisions/0012-one-line-plot-continuous-time.md): one line function; `time_series_plot` merges into `line_plot`, and a time axis is always continuous (empty periods shown, never bridged silently).
 - [0013](docs/decisions/0013-automated-releases.md): a final version merged to `main` publishes to PyPI (trusted publishing) and creates the GitHub release from its changelog entry; the changelog format is fixed.
+- [0014](docs/decisions/0014-pr-body-is-the-commit-record.md): the PR body becomes the squash commit's message, so it holds only the technical record; decisions needed and next steps stay in chat.
 
 ## Dependencies
 - `pyproject.toml` gives runtime dependencies lower bounds only, never upper caps, so
@@ -258,7 +259,8 @@ Summaries only; the records are the source.
 - **Open a PR with `gh pr create`.**
   - Title: a Conventional Commit (`feat: add pareto_plot`, `fix(bar_plot): ...`;
     `feat!:` for a breaking change).
-  - Body: the report (below).
+  - Body: the PR body described in Reporting (below). It becomes the squash
+    commit's message.
 - **Before opening a PR:** once the work is complete and all checks pass, have the
   whole branch reviewed **once** by the `code-reviewer` subagent
   (`.claude/agents/code-reviewer.md`). It audits the branch with the
@@ -281,7 +283,8 @@ Summaries only; the records are the source.
   link. They should never need to open GitHub to know the state of a PR.
 - **Feedback:** the product manager gives change requests in chat, or as PR comments
   (read them with `gh pr view --comments`). Push fixes to the same branch; the PR
-  updates itself. Each round ends with an updated report.
+  updates itself. Each round ends with an updated report in chat and an edited PR
+  body.
 - **Merging is the product manager's decision.** They either click **Squash and
   merge** on GitHub, or tell you to merge. Only on an explicit instruction:
   ```
@@ -301,20 +304,49 @@ Summaries only; the records are the source.
 - the report is written
 
 ## Reporting
-Every PR body and end-of-task message uses these sections, in plain language. Define a
-technical term in a few words the first time it appears.
+There are two texts with two audiences:
+- The **PR body** is public and permanent. The repository squash-merges with the PR
+  body as the commit message, so the body becomes part of `main`'s history. It is
+  the technical record of the change, written for anyone reading the project.
+- The **end-of-task message** is for the product manager, in chat.
+
+Both use these sections, in this order. Define a technical term in a few words the
+first time it appears.
 1. **Outcome**: what changed for the user, in 1–3 sentences.
 2. **Why this way**: the reasoning, and the alternatives rejected.
 3. **Product impact**: new capabilities and any public-API change.
 4. **Verification**: the commands run and their actual results, including failures and
-   anything skipped. For visual changes, the visual review result (see step 6 of the
-   loop for where the images go).
+   anything skipped, and the code review's findings with how each was resolved. For
+   visual changes, the visual review result (in the PR body, in words; see step 6 of
+   the loop).
 5. **Knowledge sync**:
-   - the documents read during orientation
    - each document updated or created, and why
    - each guide updated or created, with the rule change itself
-6. **Decisions needed**: each with your recommendation.
-7. **Next step**
+   - chat only: the documents read during orientation
+6. **Decisions needed** (chat only): each with your recommendation.
+7. **Next step** (chat only)
+
+**The PR body holds only sections 1–5,** describing the branch as it will merge. It
+never contains open decisions, next steps, requests to merge, or anything else
+addressed to the product manager; those belong in chat. A decision already taken is
+a fact and can be stated (`The product manager chose ...`). After each feedback
+round, edit the body (`gh pr edit`) so it describes the branch as it stands now, not
+the history of rounds. `scripts/check_pr_body.py` checks the sections on every pull
+request.
+
+**Tone, in both texts:** write the way an engineer writes to a colleague: plain,
+specific, calm.
+- Use prose for reasoning and bullets for real lists (files, commands, findings).
+  Not every bullet starts with a bold label.
+- Name the specific thing (the function, the file, the number), not a general claim.
+- Avoid the tells of machine-written text: em dashes; "not X, but Y" contrasts;
+  items grouped in threes for rhythm; inflated words (robust, seamless,
+  comprehensive, crucial, leverage); a closing line that repeats the body.
+- Before opening or editing a PR, run its body through the `humanizer` and
+  `no-ai-slop` skills where they are installed, as `/release` does for the
+  changelog.
+- The `Co-Authored-By` line in commits and the Claude Code line at the end of the
+  PR body stay.
 
 ## Commands
 ```

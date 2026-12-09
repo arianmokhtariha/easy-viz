@@ -20,6 +20,9 @@ lists work that doesn't change what users install or call (CI, tests, docs).
   section.
 - The gallery notebooks no longer count towards GitHub's language statistics, so
   the repository page shows Python as its language.
+- Pull request descriptions, which become the commit messages on `main`, now
+  hold only the technical record of a change, and a new check refuses chat-only
+  sections such as next steps.
 
 ## 0.1.0 - 2026-10-18
 

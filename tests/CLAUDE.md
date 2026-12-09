@@ -69,3 +69,5 @@
   and no agent file (CLAUDE.md, `.claude/`); the Python classifiers equal the CI
   matrix
 - `scripts/test_release_notes.py`: the real `CHANGELOG.md` follows its fixed format
+- `scripts/test_check_pr_body.py`: the PR body sections in the root guide's
+  Reporting section match the ones `check_pr_body.py` enforces
